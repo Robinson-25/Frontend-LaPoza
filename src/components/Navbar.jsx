@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useLanguage } from '../context/LanguageContext';
+import logo from "../assets/logo.png";
 
-// Iconos
 const UserIcon = () => (
   <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
@@ -22,6 +23,7 @@ const Navbar = () => {
   const [openMenu, setOpenMenu] = useState(null);
 
   const navigate = useNavigate();
+  const { t, toggleLanguage, language } = useLanguage();
 
   useEffect(() => {
     const loggedUser = localStorage.getItem('user');
@@ -44,34 +46,27 @@ const Navbar = () => {
     <nav className="bg-white text-green-700 shadow-md border-b sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
 
-        {/* Logo */}
         <Link to="/" className="flex items-center gap-2">
-          ⚽ <span className="font-bold">La Poza</span>
+          <img src={logo} alt="La Poza" className="w-17 h-14 object-contain" />
         </Link>
 
-        {/* MENU */}
+        {/* MENU DESKTOP */}
         <div className="hidden md:flex gap-8 items-center">
+          <Link to="/">{t('inicio')}</Link>
+          <Link to="/nosotros">{t('nosotros')}</Link>
+          <Link to="/servicios/cancha">{t('Reservar')}</Link>
+          <Link to="/eventos">{t('eventos')}</Link>
+          <Link to="/entrenamiento">{t('Academia')}</Link>
+          <Link to="/Contacto">{t('Contacto')}</Link>
+          <Link to="/ListadeReservas">{t('Mis Reservas')}</Link>
 
-          <Link to="/">Inicio</Link>
-
-          <Link to="/nosotros">Nosotros</Link>
-
-          {/* SERVICIOS ← AQUÍ ES DONDE SE CAMBIARON LOS 3 LINKS */}
-          <div className="relative">
-            <button onClick={() => toggleMenu("servicios")}>
-              Servicios ▼
-            </button>
-
-            {openMenu === "servicios" && (
-              <div className="absolute bg-white shadow-lg rounded mt-2 w-56">
-                <Link to="/servicios/cancha"   onClick={() => setOpenMenu(null)} className="block px-4 py-2 hover:bg-gray-100">Disponibilidad</Link>
-                <Link to="/entrenamiento" onClick={() => setOpenMenu(null)} className="block px-4 py-2 hover:bg-gray-100">Academia</Link>
-                <Link to="/eventos"  onClick={() => setOpenMenu(null)} className="block px-4 py-2 hover:bg-gray-100">Eventos</Link>
-              </div>
-            )}
-          </div>
-
-          <Link to="/contacto">Contacto</Link>
+          {/* 🌐 BOTÓN IDIOMA */}
+          <button
+             onClick={toggleLanguage}
+             className="text-xl hover:scale-110 transition-transform"
+           >
+             🌐
+          </button>
         </div>
 
         {/* USUARIO */}
@@ -86,7 +81,7 @@ const Navbar = () => {
                   onClick={handleLogout}
                   className="text-xs text-red-500 font-bold hover:text-red-700 transition"
                 >
-                  CERRAR SESIÓN
+                  {t('cerrarSesion')}
                 </button>
               </div>
               <div className="w-12 h-12 rounded-full border-2 border-green-500 flex items-center justify-center bg-white shadow-sm">
@@ -98,16 +93,16 @@ const Navbar = () => {
           ) : (
             <>
               <Link to="/login" className="flex items-center gap-1">
-                <UserIcon /> Login
+                <UserIcon /> {t('login')}
               </Link>
               <Link to="/registro" className="bg-green-500 text-white px-3 py-1 rounded flex items-center gap-1">
-                <RegisterIcon /> Registro
+                <RegisterIcon /> {t('registro')}
               </Link>
             </>
           )}
         </div>
 
-        {/* MOBILE */}
+        {/* MOBILE TOGGLE */}
         <button onClick={() => setMenuOpen(!menuOpen)} className="md:hidden">
           {menuOpen ? "✕" : "☰"}
         </button>
@@ -116,12 +111,20 @@ const Navbar = () => {
       {/* MOBILE MENU */}
       {menuOpen && (
         <div className="md:hidden flex flex-col p-4 gap-3">
-          <Link to="/">Inicio</Link>
-          <Link to="/nosotros">Nosotros</Link>
-          <Link to="/servicios/cancha">Disponibilidad</Link>
-          <Link to="/entrenamiento">Academia</Link>
-          <Link to="/eventos">Eventos</Link>
-          <Link to="/contacto">Contacto</Link>
+          <Link to="/">{t('inicio')}</Link>
+          <Link to="/nosotros">{t('nosotros')}</Link>
+          <Link to="/servicios/cancha">{t('disponibilidad')}</Link>
+          <Link to="/entrenamiento">{t('academia')}</Link>
+          <Link to="/eventos">{t('eventos')}</Link>
+          <Link to="/contacto">{t('contacto')}</Link>
+
+          {/* 🌐 BOTÓN IDIOMA MOBILE */}
+          <button
+             onClick={toggleLanguage}
+             className="text-xl hover:scale-110 transition-transform"
+           >
+             🌐
+          </button>
         </div>
       )}
     </nav>

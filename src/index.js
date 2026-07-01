@@ -3,6 +3,10 @@ import ReactDOM from 'react-dom/client';
 import './index.css';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
+import '@flaticon/flaticon-uicons/css/solid/rounded.css';
+import '@flaticon/flaticon-uicons/css/bold/rounded.css';
+import '@flaticon/flaticon-uicons/css/solid/straight.css';
+
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(

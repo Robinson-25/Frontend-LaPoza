@@ -26,8 +26,8 @@ const LandingDisponibilidad = () => {
   };
 
   const canchas = [
-    { nombre: 'La Poza Cancha Grande',  tamaño: 'Grande',  precio: 'S/. 1',  hora: '/hora', horario: '7am a 11pm', imagen: canchaImg, tipo: '⚽' },
-    { nombre: 'La Poza Cancha Mediana', tamaño: 'Mediana', precio: 'S/. 1',  hora: '/hora', horario: '7am a 11pm', imagen: canchaImg, tipo: '⚽' },
+    { nombre: 'La Poza Cancha Grande',  tamaño: 'Grande',  precio: 'S/. 2.00',  hora: '/hora', horario: '7am a 11pm', imagen: canchaImg, tipo: '⚽' },
+    { nombre: 'La Poza Cancha Mediana', tamaño: 'Mediana', precio: 'S/. 2.00',  hora: '/hora', horario: '7am a 11pm', imagen: canchaImg, tipo: '⚽' },
   ];
 
   return (

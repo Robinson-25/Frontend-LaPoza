@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
-
+import Swal from "sweetalert2";
 
 const diasSemana = [
   "Lunes",
@@ -70,38 +70,34 @@ const tips = [
 ];
 
 const Entrenamiento = () => {
+  const navigate = useNavigate();
 
-  //esty probbabando el codigo//
   const [mostrarDias, setMostrarDias] = useState(false);
   const [diasSeleccionados, setDiasSeleccionados] = useState([]);
 
-  // ── NUEVO: estado del modal emergente ──
-  const [modalAbierto, setModalAbierto] = useState(false);
-  const [modalData, setModalData] = useState(null);
-  const [diasModal, setDiasModal] = useState([]);
-
-  const abrirModal = (modalidad) => {
-    setModalData(modalidad);
-    setDiasModal([]);
-    setModalAbierto(true);
-  };
-
-  const cerrarModal = () => {
-    setModalAbierto(false);
-    setModalData(null);
-    setDiasModal([]);
-  };
-
-  const toggleDiaModal = (dia) => {
-    if (diasModal.includes(dia)) {
-      setDiasModal(diasModal.filter((d) => d !== dia));
-    } else {
-      if (diasModal.length < 4) {
-        setDiasModal([...diasModal, dia]);
-      }
+  const handleReservar = (m) => {
+    const user = localStorage.getItem('user');
+    if (!user) {
+      Swal.fire({
+        icon: 'warning',
+        title: '🔐 Inicia Sesión',
+        html: 'Para reservar necesitas una cuenta activa.<br/><b>¡Es rápido y gratuito!</b>',
+        showCancelButton: true,
+        confirmButtonText: 'Iniciar Sesión',
+        cancelButtonText: 'Cancelar',
+        confirmButtonColor: '#16a34a',
+        cancelButtonColor: '#6b7280',
+      }).then((result) => {
+        if (result.isConfirmed) {
+          navigate('/login');
+        }
+      });
+      return;
     }
+    navigate('/disponibilidad', {
+      state: { tipo: m.titulo, esAcademia: true }
+    });
   };
-  // ── FIN NUEVO ──
 
   const toggleDia = (dia) => {
     if (diasSeleccionados.includes(dia)) {
@@ -112,8 +108,6 @@ const Entrenamiento = () => {
         }
       }
   };
-
-//esty probando el codigo vamosa a ver //
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -177,13 +171,13 @@ const Entrenamiento = () => {
                   <span className="text-xs text-gray-500 font-bold">{m.precioPer}</span>
                   <span className="text-green-900 font-black text-xl">{m.precio}</span>
                 </div>
-               {/* ── CAMBIADO: ahora abre el modal en lugar de setMostrarDias ── */}
-               <button
-                  onClick={() => abrirModal(m)}
+                {/* ── BOTÓN DIRECTO A DISPONIBILIDAD, SIN MODAL ── */}
+                <button
+                  onClick={() => handleReservar(m)}
                   className="block w-full text-center bg-green-500 hover:bg-green-700 text-white font-extrabold py-3 rounded-xl transition-colors"
-               >
-                 📅 Reservar cancha →
-               </button>
+                >
+                  📅 Reservar cancha →
+                </button>
               </div>
             </div>
           ))}
@@ -268,101 +262,6 @@ const Entrenamiento = () => {
         </div>
 
       </div>
-
-      {/* ── NUEVO: MODAL EMERGENTE con animación suave ── */}
-      {modalAbierto && modalData && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
-          style={{ animation: "fadeInOverlay 0.25s ease" }}
-        >
-          {/* Fondo oscuro */}
-          <div
-            className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-            onClick={cerrarModal}
-          />
-
-          {/* Panel */}
-          <div
-            className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden"
-            style={{ animation: "slideUpModal 0.28s cubic-bezier(0.34,1.56,0.64,1)" }}
-          >
-            {/* Header verde igual que las cards */}
-            <div className="bg-gradient-to-br from-green-900 to-green-500 p-6 flex items-center gap-4">
-              <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center text-2xl">
-                {modalData.icon}
-              </div>
-              <div className="flex-1">
-                <div className="text-white font-black text-xl leading-tight">{modalData.titulo}</div>
-                <div className="text-white/70 text-xs uppercase tracking-widest font-bold">{modalData.subtitulo}</div>
-              </div>
-              <button
-                onClick={cerrarModal}
-                className="w-8 h-8 bg-white/20 hover:bg-white/40 rounded-full flex items-center justify-center text-white font-black text-lg transition-colors"
-              >
-                ×
-              </button>
-            </div>
-
-            {/* Body */}
-            <div className="p-6">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-2xl font-black text-green-900">ELIGE TUS DÍAS</h3>
-                <span className="bg-green-100 text-green-700 px-4 py-1 rounded-full font-bold text-sm">
-                  {diasModal.length} / 4
-                </span>
-              </div>
-
-              <div className="flex flex-wrap gap-3 mb-6">
-                {diasSemana.map((dia) => {
-                  const activo = diasModal.includes(dia);
-                  return (
-                    <button
-                      key={dia}
-                      onClick={() => toggleDiaModal(dia)}
-                      className={`px-5 py-3 rounded-xl font-bold border transition-all
-                        ${activo
-                          ? "bg-green-500 text-white border-green-500 scale-105"
-                          : "bg-gray-100 text-gray-700 border-gray-200 hover:border-green-300"
-                        }`}
-                    >
-                      {dia}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Botón continuar o mensaje error */}
-              <div className="flex justify-center">
-                {diasModal.length > 0 ? (
-                  <Link
-                    to="/disponibilidad"
-                    state={{ tipo: modalData.titulo, dias: diasModal }}
-                    onClick={cerrarModal}
-                    className="bg-green-600 text-white font-bold px-8 py-3 rounded-xl hover:bg-green-700 transition shadow-lg w-full text-center"
-                  >
-                    ➡️ Continuar a elegir horario
-                  </Link>
-                ) : (
-                  <p className="text-red-500 font-bold text-sm">⚠️ Selecciona al menos un día para continuar</p>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Animaciones CSS del modal */}
-      <style>{`
-        @keyframes fadeInOverlay {
-          from { opacity: 0; }
-          to   { opacity: 1; }
-        }
-        @keyframes slideUpModal {
-          from { opacity: 0; transform: translateY(40px) scale(0.96); }
-          to   { opacity: 1; transform: translateY(0)    scale(1);    }
-        }
-      `}</style>
-      {/* ── FIN NUEVO ── */}
 
     </div>
   );

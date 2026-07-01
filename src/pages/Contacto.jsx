@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Navbar from '../components/Navbar';
 
 const Contacto = () => {
@@ -11,6 +11,18 @@ const Contacto = () => {
 
   const [estado, setEstado] = useState(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const loggedUser = localStorage.getItem('user');
+    if (loggedUser) {
+      const user = JSON.parse(loggedUser);
+      setForm(prev => ({
+        ...prev,
+        nombres: user.nombre || user.nombres || '',
+        correo: user.correo || user.email || '',
+      }));
+    }
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -59,7 +71,6 @@ const Contacto = () => {
           {/* Panel izquierdo - Info */}
           <div className="space-y-4">
 
-            {/* Tarjetas de contacto */}
             {[
               { icon: "📍", title: "Dirección", text: "La Libertad, Perú", color: "bg-blue-50 border-blue-100", iconBg: "bg-blue-100" },
               { icon: "📞", title: "Teléfono", text: "+51 999 999 999", color: "bg-green-50 border-green-100", iconBg: "bg-green-100" },
@@ -109,7 +120,6 @@ const Contacto = () => {
               <p className="text-gray-400 text-sm mt-1">Te responderemos en menos de 24 horas</p>
             </div>
 
-            {/* Alertas */}
             {estado === 'success' && (
               <div className="mb-6 bg-green-50 border-2 border-green-200 rounded-xl px-4 py-4 flex items-start gap-3">
                 <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">

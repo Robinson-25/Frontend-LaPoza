@@ -202,6 +202,16 @@ export default function Login() {
               </Link>
             </p>
 
+            <p className="text-center text-gray-500 text-sm mt-3">
+              ¿Eres administrador?{" "}
+              <Link
+                to="/login-admin"
+                className="text-blue-600 hover:underline font-semibold"
+              >
+                Ingresa aquí
+            </Link>
+            </p>
+
             <p className="text-center">
               <Link to="/" className="text-gray-400 hover:text-gray-600 text-sm">
                 ← Volver al inicio

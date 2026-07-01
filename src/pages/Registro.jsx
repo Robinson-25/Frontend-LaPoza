@@ -4,15 +4,14 @@ import Swal from 'sweetalert2';
 import canchaImg from '../assets/cancha.jpg';
 
 export default function Registro() {
-  const [tab, setTab] = useState('usuario');
   const [form, setForm] = useState({ nombre: '', email: '', telefono: '', password: '' });
   const [error, setError] = useState('');
+  const [passError, setPassError] = useState('');
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // 1. Validación básica
     if (!form.nombre || !form.email || !form.password) {
       setError('Por favor completa todos los campos obligatorios.');
       return;
@@ -21,41 +20,34 @@ export default function Registro() {
     setError('');
 
     try {
-      // 2. Petición al Backend (Spring Boot)
       const response = await fetch("http://localhost:8080/usuarios/registrar", {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
         },
-        // Mapeamos los datos al formato exacto de tu entidad Usuario.java
         body: JSON.stringify({
           nombre: form.nombre,
           correo: form.email, 
           telefono: form.telefono,
           password: form.password,
-          tipoUsuario: tab // 'usuario' o 'club'
+          tipoUsuario: 'usuario'
         })
       });
 
       const data = await response.json();
 
       if (response.ok) {
-        // --- AUTO-LOGIN: Guardamos los datos en localStorage inmediatamente ---
-        // Esto hace que el Navbar y el resto de la app reconozcan que ya iniciaste sesión
         localStorage.setItem('user', JSON.stringify(data));
 
-        // Alerta profesional con SweetAlert2
         Swal.fire({
           icon: 'success',
           title: '¡Registro Exitoso!',
           text: `Bienvenido, ${form.nombre}. Tu cuenta ha sido creada y tu sesión iniciada correctamente.`,
           confirmButtonColor: '#22c55e', 
         }).then(() => {
-          // Redirigir directamente al Inicio (/) en lugar de /login
           navigate('/'); 
         });
       } else {
-        // Muestra el mensaje de error que viene del Backend (ej: "El correo ya existe")
         setError(data.message || data.error || 'Hubo un error al registrar el usuario.');
       }
     } catch (err) {
@@ -108,23 +100,6 @@ export default function Registro() {
           <h2 className="text-3xl font-bold text-gray-900 mb-1">Crear una cuenta</h2>
           <p className="text-gray-500 mb-6 text-sm">Ingresa tus datos para registrarte en La Poza</p>
 
-          <div className="flex rounded-lg border border-gray-200 overflow-hidden mb-6">
-            <button 
-              type="button"
-              onClick={() => setTab('usuario')} 
-              className={`flex-1 py-2 text-sm font-semibold transition-all ${tab === 'usuario' ? 'bg-white text-gray-900 shadow-sm border-b-2 border-green-500' : 'bg-gray-50 text-gray-400'}`}
-            >
-              Usuario
-            </button>
-            <button 
-              type="button"
-              onClick={() => setTab('club')} 
-              className={`flex-1 py-2 text-sm font-semibold transition-all ${tab === 'club' ? 'bg-white text-gray-900 shadow-sm border-b-2 border-green-500' : 'bg-gray-50 text-gray-400'}`}
-            >
-              Club Deportivo
-            </button>
-          </div>
-
           {error && (
             <div className="mb-4 bg-red-50 border border-red-200 text-red-600 text-sm rounded-lg px-4 py-3">
               {error}
@@ -134,14 +109,17 @@ export default function Registro() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                {tab === 'club' ? 'Nombre del Club' : 'Nombre Completo'}
+                Nombre y Apellidos Completos
               </label>
               <input 
                 type="text" 
                 required
-                placeholder={tab === 'club' ? 'Nombre de tu club' : 'Tu nombre completo'} 
+                placeholder="Tu nombre y Apellidos completo"
                 value={form.nombre} 
-                onChange={e => setForm({ ...form, nombre: e.target.value })} 
+                onChange={e => {
+                  const soloLetras = e.target.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ ]/g, '');
+                  setForm({ ...form, nombre: soloLetras });
+                }}
                 className="w-full border border-gray-300 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-green-500 outline-none transition" 
               />
             </div>
@@ -162,10 +140,11 @@ export default function Registro() {
                 type="tel" 
                 placeholder="Número de teléfono" 
                 value={form.telefono} 
-                onChange={(e) =>{
-                   const soloNumeros = e.target.value.replace(/\D/g, "");
+                onChange={(e) => {
+                  const soloNumeros = e.target.value.replace(/\D/g, "");
                   setForm({ ...form, telefono: soloNumeros });
-                  }}
+                }}
+                maxLength={9}
                 className="w-full border border-gray-300 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-green-500 outline-none transition" 
               />
             </div>
@@ -176,13 +155,34 @@ export default function Registro() {
                 required
                 placeholder="••••••••" 
                 value={form.password} 
-                onChange={(e) => setForm({ ...form, password: e.target.value })}
-                autoComplete="new-password"
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setForm({ ...form, password: val });
+                  if (val.length === 0) {
+                    setPassError('');
+                  } else if (val.length < 4) {
+                    setPassError('Mínimo 4 caracteres');
+                  } else if (!/[A-Z]/.test(val)) {
+                    setPassError('Debe tener al menos una mayúscula');
+                  } else if (!/[a-z]/.test(val)) {
+                    setPassError('Debe tener al menos una minúscula');
+                  } else if (!/[0-9]/.test(val)) {
+                    setPassError('Debe tener al menos un número');
+                  } else if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(val)) {
+                    setPassError('Debe tener al menos un símbolo');
+                  } else {
+                    setPassError('');
+                  }
+                }}
+                autoComplete="off"
                 className="w-full border border-gray-300 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-green-500 outline-none transition" 
               />
+              {passError && (
+                <p className="text-red-500 text-xs mt-1">{passError}</p>
+              )}
             </div>
             <button type="submit" className="w-full bg-green-500 hover:bg-green-600 text-white font-semibold py-3 rounded-lg transition-all shadow-md text-sm mt-2">
-              Registrarse como {tab === 'usuario' ? 'Usuario' : 'Club Deportivo'}
+              Registrarse como Usuario
             </button>
           </form>
 

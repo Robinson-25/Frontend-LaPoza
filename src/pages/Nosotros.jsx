@@ -45,7 +45,6 @@ const Nosotros = () => {
     { key: "mision",  label: "Misión & Visión" },
     { key: "historia", label: "Historia" },
     { key: "valores", label: "Valores" },
-    { key: "equipo",  label: "Equipo" },
   ];
 
   return (
@@ -200,31 +199,7 @@ const Nosotros = () => {
           </div>
         </section>
 
-        {/* ══ EQUIPO ══ */}
-        <section id="equipo">
-          <SectionTitle label="Las personas detrás" title="Nuestro Equipo" />
-
-          <div className="mt-8 grid grid-cols-2 sm:grid-cols-3 gap-4">
-            {team.map((t, i) => (
-              <div
-                key={t.name}
-                className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm hover:-translate-y-1 hover:shadow-lg transition-all duration-200 text-center"
-              >
-                <div
-                  className="w-16 h-16 rounded-full bg-gradient-to-br from-green-600 to-green-950 flex items-center justify-center mx-auto mb-3 text-white text-xl font-black border-4 border-white shadow-md"
-                  style={{ fontFamily: "'Bebas Neue', sans-serif" }}
-                >
-                  {t.initials}
-                </div>
-                <p className="font-bold text-gray-800 text-sm">{t.name}</p>
-                <p className="text-green-600 text-xs font-semibold mt-0.5">{t.role}</p>
-                <span className="mt-2 inline-block bg-green-50 text-green-700 text-xs font-semibold px-2 py-0.5 rounded-full">
-                  {t.area}
-                </span>
-              </div>
-            ))}
-          </div>
-        </section>
+        
 
       </div>
 

@@ -5,7 +5,7 @@ import Swal from 'sweetalert2';
 
 const DisponibilidadMediana = () => {
   const navigate = useNavigate();
-  const [fecha, setFecha] = useState('');
+  const [fecha, setFecha] = useState(new Date().toLocaleDateString('en-CA'));
   const [seleccionado, setSeleccionado] = useState(null);
   const [horasOcupadas, setHorasOcupadas] = useState([]);
   const [cargando, setCargando] = useState(false);
